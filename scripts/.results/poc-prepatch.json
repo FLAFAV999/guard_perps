@@ -1,0 +1,36 @@
+{
+  "program": "Ae5bviJU9wabFhoaqwZjEUVjLUT1nykRDJfLahw3zibk",
+  "market": "DggnaAWuoWisbVs8zunQerfkrHqHRRayCEcuUrkVgV9M",
+  "vault": "8u56328gqpQ7Y1H2gG8njBoux4jW2rsWd8EcHiRPm4zp",
+  "txs": {
+    "initializeMarket": "4nF5JGs2tQwA5YVPuEbP1Nhy47y3w9MRe1UUfjaTWQtxwSTn68Q1tgVE3DU97Toqq3S6AZ9PNZJ9tjSGpJsGJ2nR",
+    "fundPool": "4a7nL95PP1wattKj68wi8GmPcwKgW2fTWFiaeHMsoGxexPDm9pz66fu3AMaE9ubSvFB6MMY8MvXRdUt9mrTQEfSB",
+    "fundThrowaway": "5YRcp8cgLwVmjbhH8TrPW7QXs4v6WUHajfSudhgUHJczFQ2bPumyiNJCRLsZ3KCiGFXf2KJ148hzfEgHyerQ49AW",
+    "openPosition": "3JzY4tKqdJDcaeQB3yuWPMu96dTECzdtCSu8wS9zJxcvin2vXurcjSriR2dwKJNd3nHeNvuVh5MX11ccUPZT2rZa",
+    "assign": "4KNbBSF5BLEVfShUd1CYw5ufryJvXxkTsTvdiywSoxw8PvpPumDMRVAK7Rvejfx528UwdHP6RVqqerWFoNcXstcT",
+    "updatePriceCrash": "3QHDtY6wbAkjkJFzNbVZhCHXnwVx77GHTMVgFoyrB4dhKMSunpbhxoedjk9zcEaQoCzPK6gwUw5n3EywDqxwgBfi",
+    "liquidateFailed": "4o7gDyAycppxYVpx6Zni7gsUJEuzvCTPZTRG4HFGRqB7YQomCCJNrN7nfeKwTLP1aNPL1r82Uzf76kKEdgeupAJ",
+    "updatePriceRestore": "3FG8ajaP93Bg2r5L9GY3kRqAetKM7UiFnzFQ42wc4MzE5Bey4CdYzMy91iAC6rAQRE9BfwMYDLqn7oDSM2W2KM9p"
+  },
+  "livePrice": 66495445,
+  "throwaway": "5Yyx2zBAYsTC7f9QGSjV8HkKbKhLYnDEVbpoV7TJtdqb",
+  "position": "62DC7PyCVLmFJrHTz7gubHueDbEHqXLdrb64ReVvKaTf",
+  "throwawayOwnerAfterAssign": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+  "crashPrice": 60178377,
+  "liquidateError": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 3011
+      }
+    ]
+  },
+  "liquidateLogs": [
+    "Program Ae5bviJU9wabFhoaqwZjEUVjLUT1nykRDJfLahw3zibk invoke [1]",
+    "Program log: Instruction: Liquidate",
+    "Program log: AnchorError caused by account: owner. Error Code: AccountNotSystemOwned. Error Number: 3011. Error Message: The given account is not owned by the system program.",
+    "Program Ae5bviJU9wabFhoaqwZjEUVjLUT1nykRDJfLahw3zibk consumed 3959 of 200000 compute units",
+    "Program Ae5bviJU9wabFhoaqwZjEUVjLUT1nykRDJfLahw3zibk failed: custom program error: 0xbc3"
+  ],
+  "reproduced": true
+}

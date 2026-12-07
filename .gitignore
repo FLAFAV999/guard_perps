@@ -1,0 +1,33 @@
+# --- Secrets and local config -------------------------------------------------
+# RPC keys live in .env.local (root and web/); only the .env.example templates are committed
+.env
+.env.*
+*.local
+!.env.example
+!web/.env.example
+# Solana keypairs: program deploy key, test wallets, QA wallet
+**/*-keypair.json
+scripts/.keys/
+.claude/settings.local.json
+
+# --- Local runtime state -------------------------------------------------------
+.demo-offset.json
+# scripts/.results/ is committed on purpose: it is the evidence for the devnet verification runs
+# (transaction signatures only; scanned for RPC keys before committing)
+
+# --- Build output and dependencies --------------------------------------------
+target/
+.anchor/
+**/*.rs.bk
+node_modules/
+web/.next/
+web/out/
+*.tsbuildinfo
+.vercel/
+test-ledger/
+.surfpool/
+.yarn/
+
+# --- OS and download noise -----------------------------------------------------
+.DS_Store
+*:Zone.Identifier

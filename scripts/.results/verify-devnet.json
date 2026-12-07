@@ -1,0 +1,77 @@
+{
+  "program": "Ae5bviJU9wabFhoaqwZjEUVjLUT1nykRDJfLahw3zibk",
+  "market": "DggnaAWuoWisbVs8zunQerfkrHqHRRayCEcuUrkVgV9M",
+  "vault": "8u56328gqpQ7Y1H2gG8njBoux4jW2rsWd8EcHiRPm4zp",
+  "checks": [
+    {
+      "name": "Guardian rescue 10x -> 5x",
+      "ok": true,
+      "detail": "leverage 10x -> 5x, collateral $1.3263 -> $0.6565, size $13.2631 -> $3.2826, entry reset to $62.9999"
+    },
+    {
+      "name": "Position stays open after rescue",
+      "ok": true,
+      "detail": "5oQgcxcmVHrfdPTAywM2vBHMp89qVbwa17UQMuXBFenE"
+    },
+    {
+      "name": "Rescued position closes cleanly",
+      "ok": true,
+      "detail": "owner received 0.011088 SOL (payout + rent - fee)"
+    },
+    {
+      "name": "Pre-patch stuck position is now liquidatable",
+      "ok": true,
+      "detail": "liquidated at $60.1784; liquidator net +0.000778 SOL (position rent + 20% reward - fee)"
+    },
+    {
+      "name": "Throwaway wallet reassigned away from System Program",
+      "ok": true,
+      "detail": "owner = MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+    },
+    {
+      "name": "Owner cannot dodge liquidation via close_position",
+      "ok": true,
+      "detail": "{\"InstructionError\":[0,{\"Custom\":6011}]}"
+    },
+    {
+      "name": "Liquidation succeeds despite reassigned owner wallet",
+      "ok": true,
+      "detail": "liquidator net +0.000778 SOL (position rent + 20% reward - fee)"
+    },
+    {
+      "name": "Deep stop-loss rejected at open",
+      "ok": true,
+      "detail": "SL $56.4202 vs entry $66.3768: {\"InstructionError\":[0,{\"Custom\":6005}]}"
+    },
+    {
+      "name": "Oracle restored to live price",
+      "ok": true,
+      "detail": "$66.3768"
+    }
+  ],
+  "txs": {
+    "updatePriceLive": "WjZbBz2H7FJbTDdP451EQGpRLWa3kqMcPTjhL2EpEFapeJu3yX1wxXeaVe4U8xYHUzZ56C5tD2F4L2nsugbTRvP",
+    "guardOpen": "3nBdwsCjJ5fUSnfcoxAb2q9UhDUWPbXQJvMJRKgccjzTXErxYLPWnAYEgww4k9t47VCmiQUH1HzEvqUUE6djkPZJ",
+    "guardPriceDrop": "5wnuwr1XzWXRNo4synmdM2zPtCMpBPfV4oFdUqaYN2BK6koC1stVp83gZDsDG3DCGDcD6KQsvQfqgXpFvvS2joM6",
+    "guardRescue": "2yuDgJ67fvzwQYs5wYY1yGXkQD2hw7dESgCbX32maBDxudCxLyUvvXXpfvhWVU8iiMZcamZ49f3uHifPqkk8SWgd",
+    "guardClose": "gmJyV8w6PiHedZqyAHUXQxd18bvkY9T64UgdNd7C6Nf2dxvFxk9ubsMXuqCWWzGABixREztmfJAV3mew6HqSbPX",
+    "prepatchCrash": "2wGncnMG8v2QPKSoEQWgHMFcL5BEa7LDvWfDbcXwJrMBtaX93MQrkkPpgmRKFSLPNtD8zenPerLwfK4bFibEqAz7",
+    "prepatchLiquidate": "5Tf2RM7U8DLi8fQJ3ErEy8GUBSkCdV2jNgzMnsnE22DWN7j9YzxfTbZjDpaea8ybmBKqcidb7uLg1TddyvMXxWbA",
+    "pocPriceLive": "51E7oQEHJELXz3EKDBfKnSb2NxBtMrdvY4msJpNhcAUKaAUBfwJXYWP5EgDBsuNkWBfdY9tv2YJESgU1GHHrdeaq",
+    "pocFundThrowaway": "2DZMWLdeCUj1jANpLey6kTKZgPkNpNKXiKkJe6Gyj67yU6QmU2fEz9JosHLvchz1Yjk4GfLrCkDbV4gQTAjrmTgZ",
+    "pocOpen": "31JkrX59skXGrNiJ2thd2ZfSr415kwqvZyAJyzGeux2YoPFjk34wp3ArSXtuMXmuwd8VspGK3U2q2oedvnWV5bcS",
+    "pocAssign": "4kUZv16VPhyRkroRKD6CE5EEEboi6NswXZ8Ui6SKqPBaLNFKfZotpudqycVCfXWYPguZTModU1quSwTV6fykWDPh",
+    "pocCrash": "2HgMhQRmKYZ316ZRJe9GczCnWFus9ekaaY7Eabr3AT1SwR3VzfuZEv4WFtdgZxXJwLmZGGhfie4xeGNrNhbqJGC6",
+    "pocCloseRefused": "5DqVPP7DrxPAJPeMomb3Jdz4mtLkoX3W6LZakwew2VBeTFf9sSXGKgB77AsTQcV1DoZuLZSAMr72sXjgn9Yvqsi5",
+    "pocLiquidate": "Ye5AHvTMUSohJMa1SFtaKaZ3AtJyRcN52TdJ9ghaZHvizSPyExrQZY567bqKWCHoK7L5nFPuyDm9NMuTH9YC6WQ",
+    "slPriceLive": "cMpGvD6EbxzhUFFtEa7YQQPxX3iAtNuQNnQ6z3LfhqjwHKpFN51EpPD43wLrfxiYqk3iXbcHzSWG1w6pazMADry",
+    "slRejected": "2QJJkbDntAmrLFEzkPQzoeC2xypx6Zsk5NzZBGmnaRxmAeyhi7CeAUetz3JnD86u4KyZgmCX8MDAktSyU7Ao21sG",
+    "restorePrice": "HT8fpEtNp9gj1xKYtX6FEjQtF3GZkh3WujnpNy6DpEPrRQgzTVvXh1UPGdEsCGeJDAhrR4KSiRVWsEutvq1UydE"
+  },
+  "livePriceStart": 66315709,
+  "prepatchPosition": "62DC7PyCVLmFJrHTz7gubHueDbEHqXLdrb64ReVvKaTf",
+  "throwaway": "HhMitJqBMkpR4tVsvp7yCPu8KbRno3DPmy9eVSdZUp1U",
+  "pocPosition": "DDkr7Lemn1ooaj7YPD8hEaP7LJ6X7sCitaMA1GJyaG2v",
+  "livePriceEnd": 66376762,
+  "vaultEnd": 529252689
+}

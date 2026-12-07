@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "../styles/wallet-adapter.css";
+
+/*
+  GuardPerp design tokens: "Abyssal Cyan-Obsidian", cool blue-steel neutrals derived from the brand mark.
+  - page/card/raise(/hover): surface steps so hierarchy comes from tone, not shadows
+  - long/short: data encoding only (side, PnL, safe/danger), never decoration. The saturated tokens fill
+    bars, candles and buttons; text always uses long-text / short-text, which hold AA on every surface
+  - guard (cyan): the single accent, reserved for the Guardian airbag; guard-deep marks its active border
+  - warn (amber): warning states only (aging oracle, guard zone)
+  Lowest contrast per text tone across page, card, raise, raise-hover and the 8-15% tints (WCAG 2.x):
+  ink 13.0:1, ink-muted 6.0:1, ink-faint 4.55:1, long-text 7.3:1, short-text 5.2:1, guard 7.1:1, warn 6.6:1.
+  on-accent text on long/short/guard/warn fills: 5.4:1 (short) and up.
+*/
+@theme {
+  --color-page: #060b0f;
+  --color-card: #0c141b;
+  --color-raise: #121e28;
+  --color-raise-hover: #182734;
+  --color-line: #1b2c3a;
+  --color-line-strong: #273e52;
+  --color-ink: #f0f7fa;
+  --color-ink-hover: #c9dce6;
+  --color-ink-muted: #94adc0;
+  /* #6D899E lifted to #7B96AB: the darker tone fell to 3.8:1 on the long depth tint and 4.2:1 on raise-hover */
+  --color-ink-faint: #7b96ab;
+  --color-on-accent: #060b0f;
+  --color-long: #10d48e;
+  --color-long-text: #34d399;
+  --color-short: #f43f5e;
+  /* #f43f5e as text drops to 3.9-4.4:1 on raise-hover and tinted rows; this lighter rose holds 5.2:1 or better */
+  --color-short-text: #fb7185;
+  --color-guard: #1ac8ed;
+  --color-guard-deep: #06b6d4;
+  --color-guard-tint: rgb(6 182 212 / 0.08);
+  --color-warn: #f59e0b;
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role="tab"],
+  [role="switch"],
+  input[type="range"],
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="range"] {
+    accent-color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Prices and amounts: fixed-width digits so columns do not jitter on every tick */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .panel {
+    @apply rounded-lg border border-line bg-card;
+  }
+
+  .field {
+    @apply h-11 w-full rounded-md border border-line bg-raise px-3 text-ink placeholder:text-ink-faint;
+  }
+  .field:focus-visible {
+    @apply border-ink-muted;
+  }
+
+  /*
+    Dense controls: 36px on mouse/trackpad (above the WCAG 2.2 AA 24px target minimum) so the
+    terminal fits at 100% zoom; touch screens get the full 44px tap target.
+  */
+  .tap {
+    min-height: 2.25rem;
+  }
+  .field-dense {
+    @apply h-9 w-full rounded border border-line bg-raise px-2.5 text-sm text-ink placeholder:text-ink-faint;
+  }
+  .field-dense:focus-visible {
+    @apply border-ink-muted;
+  }
+  /* Panel tabs: an ink underline marks the active tab; cyan stays reserved for Guardian */
+  .tab {
+    @apply min-h-9 border-b-2 border-transparent px-3 text-sm whitespace-nowrap text-ink-muted transition-colors hover:text-ink;
+  }
+  .tab[aria-selected="true"] {
+    @apply border-ink font-medium text-ink;
+  }
+
+  /* Segmented pills (margin mode, order side, chart interval): pressed state carries a fill, not only colour */
+  .seg {
+    @apply min-h-9 rounded px-2.5 text-xs text-ink-muted transition-colors hover:bg-raise hover:text-ink;
+  }
+  .seg[aria-pressed="true"] {
+    @apply bg-raise font-medium text-ink ring-1 ring-line-strong;
+  }
+
+  @media (pointer: coarse) {
+    .tap,
+    .field-dense,
+    .tab,
+    .seg {
+      min-height: 2.75rem;
+    }
+  }
+
+  /*
+    Trade terminal grid. Chart ~55%, book ~22%, order panel ~23% at desktop widths, like a pro
+    exchange: the book runs beside the market header and chart, the order panel runs the full height,
+    and the positions table spans under chart and book. Narrower screens stack in task order:
+    market, chart, order entry, book, positions.
+  */
+  .terminal {
+    display: grid;
+    gap: 4px;
+    padding: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "market" "chart" "order" "book" "bottom";
+  }
+  .area-market {
+    grid-area: market;
+  }
+  .area-chart {
+    grid-area: chart;
+    height: 440px;
+  }
+  .area-book {
+    grid-area: book;
+    height: 520px;
+  }
+  .area-order {
+    grid-area: order;
+  }
+  .area-bottom {
+    grid-area: bottom;
+    min-height: 260px;
+  }
+  @media (min-width: 1024px) {
+    .terminal {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
+      grid-template-areas: "market order" "chart order" "book order" "bottom bottom";
+    }
+    .area-chart {
+      height: 520px;
+    }
+  }
+  @media (min-width: 1280px) {
+    .terminal {
+      flex: 1;
+      grid-template-columns: minmax(0, 55fr) minmax(260px, 22fr) minmax(300px, 23fr);
+      grid-template-rows: auto minmax(440px, 1fr) 280px;
+      grid-template-areas: "market book order" "chart book order" "bottom bottom order";
+    }
+    .area-chart,
+    .area-book {
+      height: auto;
+      min-height: 0;
+    }
+    .area-bottom {
+      min-height: 0;
+    }
+    /* The order panel scrolls on its own so a long form never stretches the chart row */
+    .area-order {
+      align-self: start;
+      position: sticky;
+      top: 4px;
+      max-height: calc(100dvh - 8px);
+      overflow-y: auto;
+    }
+  }
+}
+
+/* Wallet adapter: match the terminal surfaces instead of the library's purple defaults */
+.wallet-adapter-button {
+  height: 40px;
+  border-radius: 6px;
+  padding: 0 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+}
+.wallet-adapter-button-trigger {
+  background-color: var(--color-ink);
+  color: var(--color-on-accent);
+}
+.wallet-adapter-button:not([disabled]):hover {
+  background-color: var(--color-ink-hover);
+}
+.wallet-adapter-button-trigger .wallet-adapter-button-start-icon {
+  margin-right: 8px;
+}
+.wallet-adapter-dropdown-list {
+  background: var(--color-raise);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 6px;
+  font-family: var(--font-sans);
+}
+.wallet-adapter-dropdown-list-item {
+  border-radius: 4px;
+  font-family: var(--font-sans);
+}
+.wallet-adapter-dropdown-list-item:not([disabled]):hover {
+  background-color: var(--color-raise-hover);
+}
+.wallet-adapter-modal-wrapper {
+  background: var(--color-card);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+}
+.wallet-adapter-modal-title {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 600;
+}
+.wallet-adapter-modal-list .wallet-adapter-button {
+  font-family: var(--font-sans);
+}
+.wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background-color: var(--color-raise-hover);
+}
+.wallet-adapter-modal-button-close {
+  background: var(--color-raise);
+}

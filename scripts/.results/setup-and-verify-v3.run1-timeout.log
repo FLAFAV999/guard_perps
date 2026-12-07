@@ -1,0 +1,78 @@
+
+=== Setup: live prices, pool_v3, market_v3 x3
+SOL-USD $61.5789 from pyth-mainnet (17s old)
+BTC-USD $47771.7270 from pyth-mainnet (17s old)
+ETH-USD $1485.0143 from pyth-devnet (11s old)
+initialize_pool (pool_v3) https://explorer.solana.com/tx/456RoffssNvBCdLoikW5d82qQ3LyAgTkW7YxzXbf3kFrz9PcwXRi8SfrLNULk5kTJnvVCssfe8HWRnwiQbQnjfE5?cluster=devnet
+initialize_market SOL-USD (market_v3) https://explorer.solana.com/tx/vBp41ChbQeA39PuEBzjhPhTkh1tjonUdmPw6erKbKgtXnCGf3tCXmWdfD2dDmQXebARMUZ4kcyt2iBEyyDvKwfx?cluster=devnet
+initialize_market BTC-USD (market_v3) https://explorer.solana.com/tx/3owZdffHMVWfV17mu141W6XC6XC19GPU58R1TMoNffUmJx2e1C5ypZizepSR8AGGLAFntT2huxhMR6KoqBsGwsyi?cluster=devnet
+initialize_market ETH-USD (market_v3) https://explorer.solana.com/tx/42XE8ovMVfEYanShdYVHe14cSp7uWa5m6iqfQbiUe7qceszDkiGH9v5La2gRVEhuuk1jwDUoUz2GBFSjvgawcjsT?cluster=devnet
+PASS Pool V3 + 3 markets live: pool_v3 AptxD5p31tuD1BFffxYw1tfbPvJzgR5KssvjjLP2dWs9, vault_v3 DURGtRXm9xkzEE4kh18MJP1AfDGKbfNg3h122uDjLZvQ, fees 10 bps base / 2 bps per hour / 10 bps max skew
+
+=== Migration: migrate_v2_to_v3 (vault_v2 SOL -> vault_v3, close pool_v2 + market_v2 x3)
+PASS Zero open V2 positions before migrating: 0 position_v2 accounts on the 3 V2 markets
+PASS V2 vault SOL migrated into vault_v3: 3.708772 SOL moved from D15e62TiJA8W87a71EGm9ZoXVAoJkfQt8YuPAZNbmK72 to DURGtRXm9xkzEE4kh18MJP1AfDGKbfNg3h122uDjLZvQ (vault_v3 now 3.708772 SOL): https://explorer.solana.com/tx/4LXfow1Xk6hxFDzZtSCQVJGPxbakrkBBiPtMUVHXoWyKQgbATJ2QysdAte6CNSca3nFXFzpjT5MTrbniE4yvSFaP?cluster=devnet
+PASS pool_v2 + 3 market_v2 closed, rent to authority: 0.002544 SOL rent returned, vault_v2 emptied
+   migrate_v2_to_v3 replay (refused) (expected failure: ConstraintOwner): https://explorer.solana.com/tx/2zc75B6dSFVvwvjZC4CoY8K6q9ziPhD4Kus8tN3qojJ6tu71mrhh7iPoa1UgtutcmGD7yu9WEeAp9V9bXwUvTMeV?cluster=devnet
+PASS Second migration refused: pool_v2 is no longer program-owned
+
+=== L-1: one source of truth for the SOL price
+   update_sol_price (removed) (expected failure: InstructionFallbackNotFound): https://explorer.solana.com/tx/5L8S3TtxkYz7wPQaiU4y8Jks3VhcB3i1GPPBriuhLJWJnw1dtRHtDZE81FYuAtr3hqJLwCL1zEymmYUJriCGqg7W?cluster=devnet
+PASS L-1 update_sol_price removed: absent from the IDL; the old instruction discriminator is rejected on-chain
+PASS L-1 SOL price moves only with the SOL-USD market: BTC update left pool SOL at $61.5789; SOL-USD update set pool SOL = market = $61.5789 at the same timestamp
+
+=== Traders and cleanup
+PASS Pool totals match open positions (start): total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open
+
+=== H-1: prices older than 60 s are refused
+waiting for every price to pass 60 s on the cluster clock...
+   open BTC with SOL price > 60 s old (refused) (expected failure: StaleSolPrice): https://explorer.solana.com/tx/5TfGWsVXyy7uAYcKdfdu5Yt9caAn4My325gMG62JXvhvQYaMEKB4mC2LQfJ79o6QiJx7xsoW1suYoeCHAKjRrWt4?cluster=devnet
+PASS H-1 stale SOL collateral price (> 60 s) refused: StaleSolPrice
+   open ETH with ETH price > 60 s old (refused) (expected failure: StalePrice): https://explorer.solana.com/tx/2ZNupgpNVLSYbfrKV2LdNhS92UtcRzDNQxMN2AqC2p1gxMidFdY2vsBopE91i6h4qJ5MercSBHv6PvJgnKxH132X?cluster=devnet
+PASS H-1 stale pair price (> 60 s) refused: StalePrice
+
+=== H-1: 15 s minimum hold on manual close
+   A open SOL long 2x (min-hold test): https://explorer.solana.com/tx/4CgZpQ2Q5GEzpzZry6zMVqFF3GqjqszumM41yE7DJWU46C3Sh9JwFHUVetY7yfFGx5pJdjUtiSG2rFXWJXaqGvCU?cluster=devnet
+   close A min-hold position immediately (refused) (expected failure: MinHoldTimeNotMet): https://explorer.solana.com/tx/tUnNrXSJ3fmUrjyVD6fnhadEkR3PDotpShPg2wnJJwJBXcGhWafpfKyfekirnLSnsg18nnTSZvifC5RbzRMA62v?cluster=devnet
+PASS H-1 close within 15 s refused: MinHoldTimeNotMet
+   close A min-hold position after 15 s: https://explorer.solana.com/tx/2gzJ8PBu3VsDWrYURWRYdVHyMGPbDGbPYEsDWW5SSGwDcvExdHtFFMheNMLKjqRGjFRtUpfK43PUMbwq1Q84joWU?cluster=devnet
+PASS H-1 close after >= 15 s succeeds: held 21 s
+
+=== M-1: one global OI cap against LP capital
+vault $228.3691, locked $0.0000, free LP $228.3691, OI $0.0000
+   C open SOL long 10x (~35% of the global cap): https://explorer.solana.com/tx/sGwcDEx9LKDggLbJUxMRjd5SzckbTDmy6w5JYRcMk6N97aT5dJQeV6p6NmXah49Ux6kcnyWUE34t8NdPZF5ms1U?cluster=devnet
+   C open BTC short 10x (~35% of the global cap): https://explorer.solana.com/tx/5p3QxvWV5ZA2XTTgFJ124zRGiWQ61sSSYxEPpvqTCfwk43oAWJUnusqTd5BmFCw4DanJ9ncpM9ThYhktzHPwmF7v?cluster=devnet
+PASS Pool totals match open positions (after SOL + BTC opens): total_open_interest_usd $159.8584 vs sum $159.8584, total_locked_collateral_usd $15.9858 vs sum $15.9858, 2 open
+   C open ETH 10x over the global cap (refused) (expected failure: OpenInterestCapExceeded): https://explorer.solana.com/tx/5AQHDc7yY8J8rYgpFrXb7gn3X8fQKu59wSwViVNCEQhZNGhxaJyQqT6MhtYqDwJpp4BVqygCejMdpQcTvEW9oF3J?cluster=devnet
+PASS M-1 global cap spans markets: an empty ETH market cannot add capacity: ETH order $76.8299 > remaining $68.8370 (free LP $228.6954 - OI $159.8584); ETH's own OI is 0 and the V2 per-market rule would have allowed it
+PASS M-1 locked trader collateral is not LP capital: the order fits only if the $15.9858 of locked collateral counted as LP liquidity
+   C open ETH 10x within the remaining cap: https://explorer.solana.com/tx/2or71YKhZzyxZ6mhBnrHq7CT5goyyeEhR3a76cYfp6uq8BgVzxMwiZgdrQK4wwnzTzBP9tdQmzKoVWUnR4f3FaME?cluster=devnet
+PASS M-1 orders inside the remaining cap still open: global OI now $214.9280 of free LP $228.8078 (93.9%)
+PASS Pool totals match open positions (3 markets near the cap): total_open_interest_usd $214.9280 vs sum $214.9280, total_locked_collateral_usd $21.4928 vs sum $21.4928, 3 open
+   close C SOL (M-1): https://explorer.solana.com/tx/4L4UiAYc3Wafjtmza6drdV6FvbUNmEFCusSw47anpajYbxFNpMrN5ApLoeC8A1JDKzLPntoZcmEMM2rGaXY52ofs?cluster=devnet
+   close C BTC (M-1): https://explorer.solana.com/tx/2g3wjFqKqG8hKRDvPTwEvWrsDDDkrBFMTHMrVN1se3BKjB3VNDzVYypDKsX1NRv8qNVVRrkXB9fC8BqoFec4yhiH?cluster=devnet
+   close C ETH (M-1): https://explorer.solana.com/tx/3YrVesAHMCED9iuWuVxkeN7KWZFCvoSGFSc2NYmh5e1ExG4pagYgXiqsua1h25poxzdApsNZwKc2QeJhj7d6rkgo?cluster=devnet
+PASS Pool totals match open positions (M-1 positions closed): total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open
+
+=== Skew fee, several positions, one guarded slot
+   A open SOL long 5x unguarded: https://explorer.solana.com/tx/4WZSpo75q7mBudWXiSj1v51XnUPHWnQuDKu9Gj7usKqMWR4sw31edkbP3pChJ1X16KHdzhXTx9NuepTZupKvy6w1?cluster=devnet
+   A open SOL short 3x unguarded: https://explorer.solana.com/tx/4jK6bX3hN2puKW27ZUoSKrSas2Bm6RZFx1t1v6cAPV9CY9g1c6PJJ8h94TMr5oEQNN9wwxoGANEPL8GMWZggEgrX?cluster=devnet
+PASS Skew fee: heavy side pays more, balancing side less: first long into an empty book 20 bps; the smaller short that rebalances it 8 bps (base 10)
+PASS Open fees reach the pool counter: $0.0123 + $0.0030
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async ClientBrowser.callServer (~/guard_perps/node_modules/@solana/web3.js/lib/index.cjs.js:5250:17) {
+  [cause]: ConnectTimeoutError: Connect Timeout Error (attempted address: devnet.helius-rpc.com:443, timeout: 10000ms)
+      at onConnectTimeout (node:internal/deps/undici/undici:1690:23)
+      at Immediate._onImmediate (node:internal/deps/undici/undici:1671:11)
+      at process.processImmediate (node:internal/timers:505:21) {
+    code: 'UND_ERR_CONNECT_TIMEOUT'
+  }
+}
+
+Node.js v24.10.0

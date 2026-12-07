@@ -1,0 +1,347 @@
+{
+  "program": "Ae5bviJU9wabFhoaqwZjEUVjLUT1nykRDJfLahw3zibk",
+  "pool": "AptxD5p31tuD1BFffxYw1tfbPvJzgR5KssvjjLP2dWs9",
+  "vault": "DURGtRXm9xkzEE4kh18MJP1AfDGKbfNg3h122uDjLZvQ",
+  "markets": {
+    "SOL-USD": "8oAMyk3gjCJNFmwRgZFp4MbZKqyx2GkYNMiCWJUSkQdK",
+    "BTC-USD": "8at5PPjZkEH3Q3tNDQAUuq9xYqYeqRJD6JfL6uSDKLJJ",
+    "ETH-USD": "6PSwZQ9jG4hjHGqM2rXKakur8VAM6YR3SpVK4hwHtdUE"
+  },
+  "v2": {
+    "pool": "bFkq2BTy9PiRXZYioGZp6C1MATHFxAWCadN144Wo47D",
+    "vault": "D15e62TiJA8W87a71EGm9ZoXVAoJkfQt8YuPAZNbmK72"
+  },
+  "checks": [
+    {
+      "name": "Pool V3 + 3 markets live",
+      "ok": true,
+      "detail": "pool_v3 AptxD5p31tuD1BFffxYw1tfbPvJzgR5KssvjjLP2dWs9, vault_v3 DURGtRXm9xkzEE4kh18MJP1AfDGKbfNg3h122uDjLZvQ, fees 10 bps base / 2 bps per hour / 10 bps max skew"
+    },
+    {
+      "name": "V2 accounts gone (migrated earlier)",
+      "ok": true,
+      "detail": "3.708772 SOL moved into vault_v3"
+    },
+    {
+      "name": "Second migration refused",
+      "ok": true,
+      "detail": "pool_v2 is no longer program-owned"
+    },
+    {
+      "name": "L-1 update_sol_price removed",
+      "ok": true,
+      "detail": "absent from the IDL; the old instruction discriminator is rejected on-chain"
+    },
+    {
+      "name": "L-1 SOL price moves only with the SOL-USD market",
+      "ok": true,
+      "detail": "BTC update left pool SOL at $61.6455; SOL-USD update set pool SOL = market = $61.6455 at the same timestamp"
+    },
+    {
+      "name": "Pool totals match open positions (start)",
+      "ok": true,
+      "detail": "total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open"
+    },
+    {
+      "name": "H-1 stale SOL collateral price (> 60 s) refused",
+      "ok": true,
+      "detail": "StaleSolPrice"
+    },
+    {
+      "name": "H-1 stale pair price (> 60 s) refused",
+      "ok": true,
+      "detail": "StalePrice"
+    },
+    {
+      "name": "H-1 close within 15 s refused",
+      "ok": true,
+      "detail": "MinHoldTimeNotMet"
+    },
+    {
+      "name": "H-1 close after >= 15 s succeeds",
+      "ok": true,
+      "detail": "held 19 s"
+    },
+    {
+      "name": "Pool totals match open positions (after SOL + BTC opens)",
+      "ok": true,
+      "detail": "total_open_interest_usd $160.5350 vs sum $160.5350, total_locked_collateral_usd $16.0535 vs sum $16.0535, 2 open"
+    },
+    {
+      "name": "M-1 global cap spans markets: an empty ETH market cannot add capacity",
+      "ok": true,
+      "detail": "ETH order $77.1551 > remaining $69.1283 (free LP $229.6633 - OI $160.5350); ETH's own OI is 0 and the V2 per-market rule would have allowed it"
+    },
+    {
+      "name": "M-1 locked trader collateral is not LP capital",
+      "ok": true,
+      "detail": "the order fits only if the $16.0535 of locked collateral counted as LP liquidity"
+    },
+    {
+      "name": "M-1 orders inside the remaining cap still open",
+      "ok": true,
+      "detail": "global OI now $215.8376 of free LP $229.7761 (93.9%)"
+    },
+    {
+      "name": "Pool totals match open positions (3 markets near the cap)",
+      "ok": true,
+      "detail": "total_open_interest_usd $215.8376 vs sum $215.8376, total_locked_collateral_usd $21.5838 vs sum $21.5838, 3 open"
+    },
+    {
+      "name": "Pool totals match open positions (M-1 positions closed)",
+      "ok": true,
+      "detail": "total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open"
+    },
+    {
+      "name": "Skew fee: heavy side pays more, balancing side less",
+      "ok": true,
+      "detail": "first long into an empty book 20 bps; the smaller short that rebalances it 8 bps (base 10)"
+    },
+    {
+      "name": "Open fees reach the pool counter",
+      "ok": true,
+      "detail": "$0.0123 + $0.0030"
+    },
+    {
+      "name": "Several positions open at once",
+      "ok": true,
+      "detail": "ids 5, 6, 7, 8 open (3 unguarded, 1 guarded)"
+    },
+    {
+      "name": "Guard slot taken",
+      "ok": true,
+      "detail": "user_state.has_active_guard = true"
+    },
+    {
+      "name": "2nd guarded position refused",
+      "ok": true,
+      "detail": "ActiveGuardianPositionExists"
+    },
+    {
+      "name": "Pool totals match open positions (4 positions open)",
+      "ok": true,
+      "detail": "total_open_interest_usd $30.4280 vs sum $30.4280, total_locked_collateral_usd $5.4964 vs sum $5.4964, 4 open"
+    },
+    {
+      "name": "Guardian rescue 10x -> 5x",
+      "ok": true,
+      "detail": "collateral $1.8179 -> $0.8999, size $18.1793 -> $4.4993, entry reset to $58.5633"
+    },
+    {
+      "name": "L-2 rescue charges exactly the keeper fee paid",
+      "ok": true,
+      "detail": "equity $0.9089, keeper paid 0.000155 SOL = $0.0091 (1% = $0.0091), new collateral $0.8999"
+    },
+    {
+      "name": "Pool totals match open positions (after rescue (resized position))",
+      "ok": true,
+      "detail": "total_open_interest_usd $16.7480 vs sum $16.7480, total_locked_collateral_usd $4.5784 vs sum $4.5784, 4 open"
+    },
+    {
+      "name": "Still refused while the rescued position is open",
+      "ok": true,
+      "detail": "had_guard_slot survives the rescue"
+    },
+    {
+      "name": "H-1 min hold restarts at the rescue",
+      "ok": true,
+      "detail": "the rescue resets opened_at, so the manual close waits 15 s again"
+    },
+    {
+      "name": "Close + borrow fees reach the pool counter",
+      "ok": true,
+      "detail": "close fee $0.0045, borrow fee $0.0000"
+    },
+    {
+      "name": "Slot freed by closing the rescued position",
+      "ok": true,
+      "detail": "has_active_guard = false"
+    },
+    {
+      "name": "Guarded open succeeds after the close",
+      "ok": true,
+      "detail": "id 9"
+    },
+    {
+      "name": "L-3 bundled rescue + SL refused",
+      "ok": true,
+      "detail": "CannotExecuteSameSecondAsRescue; the whole transaction reverted, position untouched"
+    },
+    {
+      "name": "L-3 SL still executes in a later second",
+      "ok": true,
+      "detail": "the SL closed the rescued position once the rescue's second had passed; guard slot freed"
+    },
+    {
+      "name": "Pool totals match open positions (after L-3)",
+      "ok": true,
+      "detail": "total_open_interest_usd $12.2487 vs sum $12.2487, total_locked_collateral_usd $3.6785 vs sum $3.6785, 3 open"
+    },
+    {
+      "name": "BTC PnL paid in SOL at pool.sol_oracle_price",
+      "ok": true,
+      "detail": "collateral $2.7539 + PnL $0.2754 - borrow $0.0000 - close $0.0138 = $3.0155 = 0.054202 SOL at SOL $55.6351"
+    },
+    {
+      "name": "TP executed, keeper paid 1%",
+      "ok": true,
+      "detail": "trader 0.020770 SOL, keeper 0.000210 SOL, 5 s after open"
+    },
+    {
+      "name": "Owner cannot dodge liquidation via close_position",
+      "ok": true,
+      "detail": "AlreadyLiquidatable"
+    },
+    {
+      "name": "Liquidations succeed and free the guard slot",
+      "ok": true,
+      "detail": "the guarded 10x was liquidated within seconds of opening; has_active_guard = false"
+    },
+    {
+      "name": "Pool totals match open positions (after liquidations)",
+      "ok": true,
+      "detail": "total_open_interest_usd $6.1458 vs sum $6.1458, total_locked_collateral_usd $2.4579 vs sum $2.4579, 2 open"
+    },
+    {
+      "name": "Borrow fee accrues per second",
+      "ok": true,
+      "detail": "held for most of the run: $0.0000"
+    },
+    {
+      "name": "Pool fee counter reconciles with the logged fees",
+      "ok": true,
+      "detail": "total_fees_collected_usd +$0.8658 this run = open + close + borrow fees from the logs (now $1.6020)"
+    },
+    {
+      "name": "Market open interest back to zero",
+      "ok": true,
+      "detail": "SOL-USD L $0.0000 / S $0.0000, BTC-USD L $0.0000 / S $0.0000, ETH-USD L $0.0000 / S $0.0000"
+    },
+    {
+      "name": "Pool totals match open positions (end of main-pool run)",
+      "ok": true,
+      "detail": "total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open"
+    },
+    {
+      "name": "M-1 a market added later cannot bypass the global cap",
+      "ok": true,
+      "detail": "ARB-USD already uses $9.8000 of $15.0200 free LP; a $9.8000 order on another market is refused"
+    },
+    {
+      "name": "L-2 thin vault: trader charged only what the keeper got",
+      "ok": true,
+      "detail": "1% fee $0.0049 = 0.489900 SOL owed, vault could pay 0.160000 SOL = $0.0016; collateral $0.9800 -> $0.4884 = equity $0.4900 - $0.0016 (V2 would have taken $0.0049)"
+    },
+    {
+      "name": "Pool totals match open positions (test pool after thin rescue)",
+      "ok": true,
+      "detail": "total_open_interest_usd $2.4420 vs sum $2.4420, total_locked_collateral_usd $0.4884 vs sum $0.4884, 1 open"
+    },
+    {
+      "name": "Pool totals match open positions (test pool end)",
+      "ok": true,
+      "detail": "total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open"
+    }
+  ],
+  "txs": {
+    "pricesLive": "3RmF7CdJwNYseCSpC3rpmrBCYr4yScApDjibMcbYRg97AbwWQPwuYXvn7nYLudXn3SP1Qh4EKbhoVmxmcP7XpHX5",
+    "migrate_v2_to_v3 replay (refused)": "5PyGqKSYGZXjcc9mxRkToTDj7goKFqa5fPJ7nidKctu5xGgYHJ6fFCsiRyz4VADPtr7qfwRoLLKvgyNS7tgfGaoa",
+    "update_sol_price (removed)": "4ncQbp79okH1rbJJ7swiU7WrNX7w5MsxZFXvg3FSDJ6oTUKuScw5oTJGdDmZJJK9ZimXZYCrH6qvfXMtQWftsmQb",
+    "cleanup close 1pQdcFXgmdAdTLYFznFUofMSvnL9Lbm3NHAnJry2iC6": "2hm6uhiy5inwPcKYkerRVu7gtamd59dWKqDnVdTbm6c4CSSxdwCFgP9pm3GxGEKqzSG3s45c2av2KBtcZfi5BKME",
+    "cleanup close 2UFWHzseZaLh1FA7bs4TLF14CKhJWUH8SNTCbhdkGZVA": "4wRyZfaGg6Wit4vNGbzvfnsrQZKhPJS2ZDzX9oJQh9E2ZyUNj2JT4jrisrn1wQiyazN9Q8og1yTCZdJPKCBkxmM8",
+    "cleanup close 9ytwqCzQYvTferNYV5qtoM7j4wFso3gLixtBDnjfu3zx": "4RjknPAtKg1EvmrVsqrrQTMhWXS8kRe2Asj9VniDVp7f3Cq8QVX4ZBjhYzP7ZkxtJjWhZxySc16c4E7tBtHG1eEv",
+    "open BTC with SOL price > 60 s old (refused)": "4yZiDdG6G2EfzQneJaNrdWhm5mbvgV3mEQQGDtka12gEPkSajYzGKoN3Fpk6aU4XACUYzRmbzWtU3xu9QDKTM1RV",
+    "open ETH with ETH price > 60 s old (refused)": "3ziD8WwVr92nsCayLZbJuk9RyJBoXAbFw216D2zzFWzjaBgQg9fxGrwQRHpbnn8nStwaWHcSUF1axbf3YTrYSfrY",
+    "A open SOL long 2x (min-hold test)": "4wsAmpBhL3S7MDX795RBkssyxv1rHVirCfU7tm7qPeeNhnJbmhGtDS6MVnNMGdfE7xRJAALTbpFhVr1bPiGr9eyt",
+    "close A min-hold position immediately (refused)": "31CvGAXpcahLWRvrrTBeuZHojtKSLhxzsJyQGTm3ZuQAa7HQu88YtMozrgaxgz2xFmVFodSSiHRp5e32GUBt13K1",
+    "close A min-hold position after 15 s": "oDQhUCtUwa2om83hS3pSjWJJ5UmBRqx3Qts9ZoK9Hw2cPeZSEU5zRbJVA3viWPSg2Yfcs2Epj43yGheStf5fS2Y",
+    "C open SOL long 10x (~35% of the global cap)": "5qJqBbHcjo37ovsJEC2ZhMx76JNBJ5tNGBR4mkCpw6eW7CPwHGGLbdPgaVaMr6ec3zzFZvYD9WyadgoUuQMaM3iE",
+    "C open BTC short 10x (~35% of the global cap)": "3jd8YDPWrgZjDabZdNAD9jvdP8y4tynFEfeL17j7wRaFU7p857trihrYmiaX6xuYPPGv4jV7F8zxTJhd2s9APCE",
+    "C open ETH 10x over the global cap (refused)": "4UxfkBVioXHSKTxD3rdq6XDhyBQzeHePCGy3BUuSZ75wkPDnPvdZEu29L1LGEMNKrNzsFAjq8irQULsXVX7Yg46z",
+    "C open ETH 10x within the remaining cap": "5kS15Va7yG2i82SoVyvEgV8dHjj6MyPLFy7RjLK2QZYd1bgZA8L1ass7zJm3QnStbPbWuoyJMNp34Sq2ZXAYBg9W",
+    "close C SOL (M-1)": "3DBj5KMzMjSBGM4AJg3jnchXf5A63ABzUm4ex1TbZNKhKgpCnLomgNncg2fMH1feWMvKR9DjRjqJvjNanTNS17ix",
+    "close C BTC (M-1)": "5Kc3Mfw2BcUBNm4u5Yjki3naMyPyRPuxBdMdkPbHFDAYo3XHq1RmnhvyNv4SPQVuUKT5V9HWogCaf6yuCsNV9gVS",
+    "close C ETH (M-1)": "3csufMKf523L7kqCxS6mYTdPo8nknvrF3yrLcbRhw2AVX6yKFEZEM1dCejg4vdMPXEB68TYrQgaHP1YSVpq2wzDL",
+    "A open SOL long 5x unguarded": "4RNRMvRwv62rgKcd7GuLFwKguY3sg3L7Fof5zPqJREibgpqcyNixGuvFu23EQo67Q9Kefmieeb4C7Ghs8jsKC7h2",
+    "A open SOL short 3x unguarded": "cgWmSCPod1v7x1x3FE8JCrX9z8m6kheqnRwS6MY3f2jGDQpuBP4pCkSwYgVHq4tnxKkVHmoJYgPYsucCs9RLeV3",
+    "A open SOL long 10x guard -25%": "YAAuBs7f3zQWMQMVWcgHUReMEzgCkabAFvZrtJhmrDCtoU8QbZHBpYo5drB5Wz5tk9k8FLEbURtbkbqWNsBQjgD",
+    "A open ETH long 2x unguarded": "4ToN5qtG6rJFgYmmVjKVA9trkTE4BmXjtfnuZphCgad3bhiZSBDGuSd2KiiYtuaGTomTu3rUNPnmv8JNrHz3WSfU",
+    "A 2nd guarded open (refused)": "4Q2Eeg2n3gQmpfgSBf4ntYve5Aka6ZXzB1gNoam6QJQR57XeGa6AUbEjyTN9kB6dbv2xEY8YnFmyGxXPDysGE2Ma",
+    "solDrop5": "2szv5zWEQJuFoSgzk2XrwKRFASUnD3vgSXAQT5knojfGjsV3LKdD3xppYhVQDyL7wMdxAthMNYxCXxznrmFo7iAm",
+    "guardian_rescue A guarded": "AxiUi8CFVLRJqJDxA7NDpdcp6C2U3sSWB7KQ2zbXZTcArxZvDr1y9ZC5DgjaN1xXZZJfEZ59jhW2ifc4xKiEETx",
+    "A guarded open while rescued one is open (refused)": "2pKX2opoqizZuAskgXmmFTdwBU41qaJhwgUMkFys7EBSBfrTHdrMuvn8gz6ukzk9SbPE4Wsa9thwgV2Eu84okVbp",
+    "close rescued position right after rescue (refused)": "5hyBWR6Ey9nHF7p9MMrGv3beJXNu7orDWfHhsoptEgmLYqDfRkgnTFiJfUkYVAgPXhKjZiYwQ8Y5r2ZQwJcMnQ7B",
+    "close A rescued": "3HzBSDzpiZbetGMoGBfUHGppiCztvskJCZFP321BmjRVpTfEGamne6pkgQrVEft3Y2zgXdDe8eWGEpU8FLGFDG5e",
+    "A open ETH long 10x guard -50% (slot free again)": "2ogWEsMxR7rZCTVUaw7BqX3k17XADaonEc2y3E6LHnMtgVB5erEzW8jCNTLNDktphMsdsEmLpnLeUsKfLqKuXRgV",
+    "close A ETH guarded": "2HFdwr4GStoDvedFoi3Y7syurG8Rktj68RbrUfwePsN4z9ZzaMvvYtnv4uHJHiFycT8s3yhJDNX5gvqpxMnJyWGW",
+    "B open SOL long 10x guard -25% SL -4%": "4MoaUtbcNkKo9MicqqwV9J5S1wUc7EpBkXHpdfBac3djcSJuYMRVXA44SRmNv4hx5hQNJPYe5CdyrLgHydVL7fEW",
+    "solDropL3": "5acnHfGQvAiJMWHz2cndunj4C9FzTAoxn96FoyevhXTA2e9ubieJSj1zVJbdPBwFPDRKPumum1Ts8vbBGHi8eDEH",
+    "guardian_rescue + execute_tp_sl bundled (refused)": "4nAHoU76vQEk9dTjjGYoCWcRAQfESjHnSvJfr8uYgDCjDBaE2E9eorW7XAknbDLNEW1eBHfqStQ3bEzmzMr8y3Le",
+    "guardian_rescue B (alone)": "53P65tZGBb15MQfayqoiBgEqfQpcu5TBuN3n3A5HCuC8Sa7gBs3edo2d549cfxrUDSY2jvuFQkQTd2oiKJyNhPU1",
+    "execute_tp_sl B in a later second": "4ctSdaHXjqgS65PdesiMLxHXxbZefGQKSNHqFGHiM6Ls6L2oaXLncf6F6XDbXK34Fp9bwQG84o36gdULG4vkmiZD",
+    "B open BTC long 5x": "4dsXXFRdDPTRgGjPBvewX1JL7FaXwXenn6HCNSkJLGTyxhZ5UC1ZAFYyNVqgCrcw7iC2r4LPNvPUMsppaVDeA5N",
+    "btcUp2": "enfXoVutamP8uuUhVCHBe9eB73LVRZm8kPRYqsViULiBCpco6ohtVUMbvpizcasQYvZF9ScPR4wmm1LybyzJWw7",
+    "close B BTC": "4KYxEQ4ciHJv6FynqjnENiz4R7EM3qGArENRpfWRSreCuGqyvz7aUWuhtZ9XVvTSQ3CjR6oRC1C5JX88omZnXMHS",
+    "btcRestore": "37D9FxMdoDfK6YsEPVhH8iJ5dySeahf6MtxtcP5tCN92DnqBm3P82fZytwumPmF3AGRADQ3GounuN66YShHR58ic",
+    "B open SOL long 4x with TP +1%": "vB9t7qhWP2HprBdVkEspmDN794LDTpXS5PXa8WU6YKvtMw8DvPcLEsdpu9wdyr6HGVkEGX5VJrufK732HRD8Wf2",
+    "solUp2": "F6dPYH92kd87xUx5Y4boTZH4ddLv7vEGVFTv3mFRZ8CDTfdFdLryCimKuBwc7Hjn4vRJW2Fk9ZZ8dCDXjt4wc5y",
+    "execute_tp_sl B TP": "26BzRDX6zobHbGNdYWo41GG5saem79RTQ45DLU8NCHk8m26DfgG14ByzPnTMK2UZGR3bBkHURWx9LVy1kjEx88Bd",
+    "A open SOL long 10x guard -75%": "53jwCrESMMSfNp5PCQPq2u2XNsVEzDX3FWZQJqK18QcDdpujyeSutqAhb9UqcUULzzLp5rxn1FAv6psBGdECFt2W",
+    "solCrash": "34otFEi9YWaGXGmreQVk5TbMHCJH9abP1pBX9P7ciPJRessLG4A5kRg1a34LcWFy7oXKBPz2gj2whuWareqyKYxY",
+    "liquidate A guarded (seconds after open)": "mBWXtDaCC1k8apPtvAFNvj4z19vjJ4tbN8nffoCYiJeXgktAS81FV4S4NEk7mqXbC9rVpftnuay8tptafvkFLdm",
+    "close A 5x while liquidatable (refused)": "34dQ5JpxGBxbajonf3ou1PbDTYNkR3C8rrVCoEsAi3y8xRucRe37g3mK57HXeYcNihUFXNQe96rhb1NqPoWhQ3Jt",
+    "liquidate A 5x": "TBCrYeEoigcfZ55DQ7RATJT6wQQzK6dwEgPTMCtnvJgYWfpKhfx6qfjT6yq9nbdtKHDZzqVD37APAtBtURErBDo",
+    "pricesLiveEnd": "2pDYM6THXwpwnfBw8pzjZ1EVcZTyXUWD4RENSRFh56QW47NqweN4P4jTLnZ4Mpp6KgFUYiHBZnz9xTNR6tacjmUN",
+    "close A SOL short": "28DQt2K7rBpnvS6MhVwLbRdH2QEknLnV3qsQbYNo3DrkJEFDwyhPhQzHNzhRBKjKpK6HqfocJV3ScaJ7TdQN6R67",
+    "close A ETH 2x": "3cypyzaKY7UjMUKVbZo7MVYhbu6XwWEL74bgbxsMmnzc5eTEYKbarA4jxModa5F7Gw7bWv5oFVeXcz5jdXMiZX6R",
+    "T open ARB-USD long 10x guard -25% (test pool)": "5bPZ8u5HNYKhkMkdhDzpyvWoB4rXXQQc9BZVhT7w3cF6Ppkjh7q8LszD9i3Uh8wDkQc5GVXnB2ZRTMpNp8NuRYwQ",
+    "T open on its SOL-USD market past the pool cap (refused)": "WSX63kjubAfZ29qg6FTxmdmSa9FdSgfoSAjPa7H6HYtSz3817i6z9W9m2PmQ2dcevUqZYQo4SVgbnJ4XQcXKTqo",
+    "guardian_rescue T (thin vault)": "5mwvaPqRkzTd3vDksmk8WtnRMLPGpnFYkMXmW6bTaD1cHb6g6egT48HFeijsTpsX1dPHba4wEY7yDXxS5BBJQMDL",
+    "close T position (test pool)": "NKwUbhFN2hdVx6ya9e6J5kCpcnuEFekia9AR9zrMfLdYbZui7jU2tZJQiuywChJKKS3S7NoKEiKdNvJYLyDux6E"
+  },
+  "livePricesStart": {
+    "SOL-USD": {
+      "symbol": "SOL-USD",
+      "price": 61645533,
+      "source": "pyth-devnet",
+      "ageS": 12
+    },
+    "BTC-USD": {
+      "symbol": "BTC-USD",
+      "price": 47879588255,
+      "source": "pyth-devnet",
+      "ageS": 38
+    },
+    "ETH-USD": {
+      "symbol": "ETH-USD",
+      "price": 1488258799,
+      "source": "pyth-devnet",
+      "ageS": 55
+    }
+  },
+  "migration": {
+    "v2Amount": 3708772337,
+    "v3Before": 0,
+    "v3After": 3708772337,
+    "rentReturned": 2544100,
+    "sig": "4LXfow1Xk6hxFDzZtSCQVJGPxbakrkBBiPtMUVHXoWyKQgbATJ2QysdAte6CNSca3nFXFzpjT5MTrbniE4yvSFaP",
+    "slot": 530391358,
+    "blockTime": 1796629465
+  },
+  "traders": {
+    "A": "4EXjJihxpPPnUAptYrjcbcD5b37HczFy9xKdoRFfhyes",
+    "B": "21N5vaEtL6yPHyyPfxgoiMKWPARSWTgUpAGEwPtqfrqy",
+    "C": "6j52q9YpF6X9YFMQcmWYst7dSv7Ko3XDzAbigzzRhj8Y"
+  },
+  "thinPool": {
+    "authority": "Gv3Dzde6AagUZ2G2Dza31e7bz5fHxfBeXQzSvk7NXVEi",
+    "pool": "Gf8rqPfXmmQcnLqpce5A1CHzcwpXgWj69VEmgMsmHuVG",
+    "vault": "3UDX4HkZeNfAg9Bsmr9AXiBzRz2G9Xx2xnUW7bwqtaXm",
+    "markets": {
+      "SOL-USD": "G5mrn51GymoAwyW5ydBsYs83kPJontofymdp275CTHNK",
+      "ARB-USD": "B5f3ohuUhU3iLQxYhu77keFHP4sFAiLjZEjY6z6Qdhyk"
+    }
+  },
+  "vaultEnd": 3795998581,
+  "poolFeesEnd": "1602035"
+}

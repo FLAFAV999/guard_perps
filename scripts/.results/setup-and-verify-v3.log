@@ -1,0 +1,138 @@
+
+=== Setup: live prices, pool_v3, market_v3 x3
+SOL-USD $61.6455 from pyth-devnet (12s old)
+BTC-USD $47879.5883 from pyth-devnet (38s old)
+ETH-USD $1488.2588 from pyth-devnet (55s old)
+PASS Pool V3 + 3 markets live: pool_v3 AptxD5p31tuD1BFffxYw1tfbPvJzgR5KssvjjLP2dWs9, vault_v3 DURGtRXm9xkzEE4kh18MJP1AfDGKbfNg3h122uDjLZvQ, fees 10 bps base / 2 bps per hour / 10 bps max skew
+
+=== Migration: migrate_v2_to_v3 (vault_v2 SOL -> vault_v3, close pool_v2 + market_v2 x3)
+pool_v2 already closed: migrated in an earlier run (https://explorer.solana.com/tx/4LXfow1Xk6hxFDzZtSCQVJGPxbakrkBBiPtMUVHXoWyKQgbATJ2QysdAte6CNSca3nFXFzpjT5MTrbniE4yvSFaP?cluster=devnet)
+PASS V2 accounts gone (migrated earlier): 3.708772 SOL moved into vault_v3
+   migrate_v2_to_v3 replay (refused) (expected failure: ConstraintOwner): https://explorer.solana.com/tx/5PyGqKSYGZXjcc9mxRkToTDj7goKFqa5fPJ7nidKctu5xGgYHJ6fFCsiRyz4VADPtr7qfwRoLLKvgyNS7tgfGaoa?cluster=devnet
+PASS Second migration refused: pool_v2 is no longer program-owned
+
+=== L-1: one source of truth for the SOL price
+   update_sol_price (removed) (expected failure: InstructionFallbackNotFound): https://explorer.solana.com/tx/4ncQbp79okH1rbJJ7swiU7WrNX7w5MsxZFXvg3FSDJ6oTUKuScw5oTJGdDmZJJK9ZimXZYCrH6qvfXMtQWftsmQb?cluster=devnet
+PASS L-1 update_sol_price removed: absent from the IDL; the old instruction discriminator is rejected on-chain
+PASS L-1 SOL price moves only with the SOL-USD market: BTC update left pool SOL at $61.6455; SOL-USD update set pool SOL = market = $61.6455 at the same timestamp
+
+=== Traders and cleanup
+   cleanup close 1pQdcFXgmdAdTLYFznFUofMSvnL9Lbm3NHAnJry2iC6: https://explorer.solana.com/tx/2hm6uhiy5inwPcKYkerRVu7gtamd59dWKqDnVdTbm6c4CSSxdwCFgP9pm3GxGEKqzSG3s45c2av2KBtcZfi5BKME?cluster=devnet
+   cleanup close 2UFWHzseZaLh1FA7bs4TLF14CKhJWUH8SNTCbhdkGZVA: https://explorer.solana.com/tx/4wRyZfaGg6Wit4vNGbzvfnsrQZKhPJS2ZDzX9oJQh9E2ZyUNj2JT4jrisrn1wQiyazN9Q8og1yTCZdJPKCBkxmM8?cluster=devnet
+   cleanup close 9ytwqCzQYvTferNYV5qtoM7j4wFso3gLixtBDnjfu3zx: https://explorer.solana.com/tx/4RjknPAtKg1EvmrVsqrrQTMhWXS8kRe2Asj9VniDVp7f3Cq8QVX4ZBjhYzP7ZkxtJjWhZxySc16c4E7tBtHG1eEv?cluster=devnet
+PASS Pool totals match open positions (start): total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open
+
+=== H-1: prices older than 60 s are refused
+waiting for every price to pass 60 s on the cluster clock...
+   open BTC with SOL price > 60 s old (refused) (expected failure: StaleSolPrice): https://explorer.solana.com/tx/4yZiDdG6G2EfzQneJaNrdWhm5mbvgV3mEQQGDtka12gEPkSajYzGKoN3Fpk6aU4XACUYzRmbzWtU3xu9QDKTM1RV?cluster=devnet
+PASS H-1 stale SOL collateral price (> 60 s) refused: StaleSolPrice
+   open ETH with ETH price > 60 s old (refused) (expected failure: StalePrice): https://explorer.solana.com/tx/3ziD8WwVr92nsCayLZbJuk9RyJBoXAbFw216D2zzFWzjaBgQg9fxGrwQRHpbnn8nStwaWHcSUF1axbf3YTrYSfrY?cluster=devnet
+PASS H-1 stale pair price (> 60 s) refused: StalePrice
+
+=== H-1: 15 s minimum hold on manual close
+   A open SOL long 2x (min-hold test): https://explorer.solana.com/tx/4wsAmpBhL3S7MDX795RBkssyxv1rHVirCfU7tm7qPeeNhnJbmhGtDS6MVnNMGdfE7xRJAALTbpFhVr1bPiGr9eyt?cluster=devnet
+   close A min-hold position immediately (refused) (expected failure: MinHoldTimeNotMet): https://explorer.solana.com/tx/31CvGAXpcahLWRvrrTBeuZHojtKSLhxzsJyQGTm3ZuQAa7HQu88YtMozrgaxgz2xFmVFodSSiHRp5e32GUBt13K1?cluster=devnet
+PASS H-1 close within 15 s refused: MinHoldTimeNotMet
+   close A min-hold position after 15 s: https://explorer.solana.com/tx/oDQhUCtUwa2om83hS3pSjWJJ5UmBRqx3Qts9ZoK9Hw2cPeZSEU5zRbJVA3viWPSg2Yfcs2Epj43yGheStf5fS2Y?cluster=devnet
+PASS H-1 close after >= 15 s succeeds: held 19 s
+
+=== M-1: one global OI cap against LP capital
+vault $229.3357, locked $0.0000, free LP $229.3357, OI $0.0000
+   C open SOL long 10x (~35% of the global cap): https://explorer.solana.com/tx/5qJqBbHcjo37ovsJEC2ZhMx76JNBJ5tNGBR4mkCpw6eW7CPwHGGLbdPgaVaMr6ec3zzFZvYD9WyadgoUuQMaM3iE?cluster=devnet
+   C open BTC short 10x (~35% of the global cap): https://explorer.solana.com/tx/3jd8YDPWrgZjDabZdNAD9jvdP8y4tynFEfeL17j7wRaFU7p857trihrYmiaX6xuYPPGv4jV7F8zxTJhd2s9APCE?cluster=devnet
+PASS Pool totals match open positions (after SOL + BTC opens): total_open_interest_usd $160.5350 vs sum $160.5350, total_locked_collateral_usd $16.0535 vs sum $16.0535, 2 open
+   C open ETH 10x over the global cap (refused) (expected failure: OpenInterestCapExceeded): https://explorer.solana.com/tx/4UxfkBVioXHSKTxD3rdq6XDhyBQzeHePCGy3BUuSZ75wkPDnPvdZEu29L1LGEMNKrNzsFAjq8irQULsXVX7Yg46z?cluster=devnet
+PASS M-1 global cap spans markets: an empty ETH market cannot add capacity: ETH order $77.1551 > remaining $69.1283 (free LP $229.6633 - OI $160.5350); ETH's own OI is 0 and the V2 per-market rule would have allowed it
+PASS M-1 locked trader collateral is not LP capital: the order fits only if the $16.0535 of locked collateral counted as LP liquidity
+   C open ETH 10x within the remaining cap: https://explorer.solana.com/tx/5kS15Va7yG2i82SoVyvEgV8dHjj6MyPLFy7RjLK2QZYd1bgZA8L1ass7zJm3QnStbPbWuoyJMNp34Sq2ZXAYBg9W?cluster=devnet
+PASS M-1 orders inside the remaining cap still open: global OI now $215.8376 of free LP $229.7761 (93.9%)
+PASS Pool totals match open positions (3 markets near the cap): total_open_interest_usd $215.8376 vs sum $215.8376, total_locked_collateral_usd $21.5838 vs sum $21.5838, 3 open
+   close C SOL (M-1): https://explorer.solana.com/tx/3DBj5KMzMjSBGM4AJg3jnchXf5A63ABzUm4ex1TbZNKhKgpCnLomgNncg2fMH1feWMvKR9DjRjqJvjNanTNS17ix?cluster=devnet
+   close C BTC (M-1): https://explorer.solana.com/tx/5Kc3Mfw2BcUBNm4u5Yjki3naMyPyRPuxBdMdkPbHFDAYo3XHq1RmnhvyNv4SPQVuUKT5V9HWogCaf6yuCsNV9gVS?cluster=devnet
+   close C ETH (M-1): https://explorer.solana.com/tx/3csufMKf523L7kqCxS6mYTdPo8nknvrF3yrLcbRhw2AVX6yKFEZEM1dCejg4vdMPXEB68TYrQgaHP1YSVpq2wzDL?cluster=devnet
+PASS Pool totals match open positions (M-1 positions closed): total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open
+
+=== Skew fee, several positions, one guarded slot
+   A open SOL long 5x unguarded: https://explorer.solana.com/tx/4RNRMvRwv62rgKcd7GuLFwKguY3sg3L7Fof5zPqJREibgpqcyNixGuvFu23EQo67Q9Kefmieeb4C7Ghs8jsKC7h2?cluster=devnet
+   A open SOL short 3x unguarded: https://explorer.solana.com/tx/cgWmSCPod1v7x1x3FE8JCrX9z8m6kheqnRwS6MY3f2jGDQpuBP4pCkSwYgVHq4tnxKkVHmoJYgPYsucCs9RLeV3?cluster=devnet
+PASS Skew fee: heavy side pays more, balancing side less: first long into an empty book 20 bps; the smaller short that rebalances it 8 bps (base 10)
+PASS Open fees reach the pool counter: $0.0123 + $0.0030
+   A open SOL long 10x guard -25%: https://explorer.solana.com/tx/YAAuBs7f3zQWMQMVWcgHUReMEzgCkabAFvZrtJhmrDCtoU8QbZHBpYo5drB5Wz5tk9k8FLEbURtbkbqWNsBQjgD?cluster=devnet
+   A open ETH long 2x unguarded: https://explorer.solana.com/tx/4ToN5qtG6rJFgYmmVjKVA9trkTE4BmXjtfnuZphCgad3bhiZSBDGuSd2KiiYtuaGTomTu3rUNPnmv8JNrHz3WSfU?cluster=devnet
+PASS Several positions open at once: ids 5, 6, 7, 8 open (3 unguarded, 1 guarded)
+PASS Guard slot taken: user_state.has_active_guard = true
+   A 2nd guarded open (refused) (expected failure: ActiveGuardianPositionExists): https://explorer.solana.com/tx/4Q2Eeg2n3gQmpfgSBf4ntYve5Aka6ZXzB1gNoam6QJQR57XeGa6AUbEjyTN9kB6dbv2xEY8YnFmyGxXPDysGE2Ma?cluster=devnet
+PASS 2nd guarded position refused: ActiveGuardianPositionExists
+PASS Pool totals match open positions (4 positions open): total_open_interest_usd $30.4280 vs sum $30.4280, total_locked_collateral_usd $5.4964 vs sum $5.4964, 4 open
+
+=== Guardian rescue 10x -> 5x, with the L-2 fee rule (vault has plenty)
+SOL -5% -> $58.5633
+   guardian_rescue A guarded: https://explorer.solana.com/tx/AxiUi8CFVLRJqJDxA7NDpdcp6C2U3sSWB7KQ2zbXZTcArxZvDr1y9ZC5DgjaN1xXZZJfEZ59jhW2ifc4xKiEETx?cluster=devnet
+PASS Guardian rescue 10x -> 5x: collateral $1.8179 -> $0.8999, size $18.1793 -> $4.4993, entry reset to $58.5633
+PASS L-2 rescue charges exactly the keeper fee paid: equity $0.9089, keeper paid 0.000155 SOL = $0.0091 (1% = $0.0091), new collateral $0.8999
+PASS Pool totals match open positions (after rescue (resized position)): total_open_interest_usd $16.7480 vs sum $16.7480, total_locked_collateral_usd $4.5784 vs sum $4.5784, 4 open
+   A guarded open while rescued one is open (refused) (expected failure: ActiveGuardianPositionExists): https://explorer.solana.com/tx/2pKX2opoqizZuAskgXmmFTdwBU41qaJhwgUMkFys7EBSBfrTHdrMuvn8gz6ukzk9SbPE4Wsa9thwgV2Eu84okVbp?cluster=devnet
+PASS Still refused while the rescued position is open: had_guard_slot survives the rescue
+   close rescued position right after rescue (refused) (expected failure: MinHoldTimeNotMet): https://explorer.solana.com/tx/5hyBWR6Ey9nHF7p9MMrGv3beJXNu7orDWfHhsoptEgmLYqDfRkgnTFiJfUkYVAgPXhKjZiYwQ8Y5r2ZQwJcMnQ7B?cluster=devnet
+PASS H-1 min hold restarts at the rescue: the rescue resets opened_at, so the manual close waits 15 s again
+   close A rescued: https://explorer.solana.com/tx/3HzBSDzpiZbetGMoGBfUHGppiCztvskJCZFP321BmjRVpTfEGamne6pkgQrVEft3Y2zgXdDe8eWGEpU8FLGFDG5e?cluster=devnet
+PASS Close + borrow fees reach the pool counter: close fee $0.0045, borrow fee $0.0000
+PASS Slot freed by closing the rescued position: has_active_guard = false
+   A open ETH long 10x guard -50% (slot free again): https://explorer.solana.com/tx/2ogWEsMxR7rZCTVUaw7BqX3k17XADaonEc2y3E6LHnMtgVB5erEzW8jCNTLNDktphMsdsEmLpnLeUsKfLqKuXRgV?cluster=devnet
+PASS Guarded open succeeds after the close: id 9
+   close A ETH guarded: https://explorer.solana.com/tx/2HFdwr4GStoDvedFoi3Y7syurG8Rktj68RbrUfwePsN4z9ZzaMvvYtnv4uHJHiFycT8s3yhJDNX5gvqpxMnJyWGW?cluster=devnet
+
+=== L-3: rescue + TP/SL in one transaction is refused
+   B open SOL long 10x guard -25% SL -4%: https://explorer.solana.com/tx/4MoaUtbcNkKo9MicqqwV9J5S1wUc7EpBkXHpdfBac3djcSJuYMRVXA44SRmNv4hx5hQNJPYe5CdyrLgHydVL7fEW?cluster=devnet
+   guardian_rescue + execute_tp_sl bundled (refused) (expected failure: CannotExecuteSameSecondAsRescue): https://explorer.solana.com/tx/4nAHoU76vQEk9dTjjGYoCWcRAQfESjHnSvJfr8uYgDCjDBaE2E9eorW7XAknbDLNEW1eBHfqStQ3bEzmzMr8y3Le?cluster=devnet
+PASS L-3 bundled rescue + SL refused: CannotExecuteSameSecondAsRescue; the whole transaction reverted, position untouched
+   guardian_rescue B (alone): https://explorer.solana.com/tx/53P65tZGBb15MQfayqoiBgEqfQpcu5TBuN3n3A5HCuC8Sa7gBs3edo2d549cfxrUDSY2jvuFQkQTd2oiKJyNhPU1?cluster=devnet
+   execute_tp_sl B in a later second: https://explorer.solana.com/tx/4ctSdaHXjqgS65PdesiMLxHXxbZefGQKSNHqFGHiM6Ls6L2oaXLncf6F6XDbXK34Fp9bwQG84o36gdULG4vkmiZD?cluster=devnet
+PASS L-3 SL still executes in a later second: the SL closed the rescued position once the rescue's second had passed; guard slot freed
+PASS Pool totals match open positions (after L-3): total_open_interest_usd $12.2487 vs sum $12.2487, total_locked_collateral_usd $3.6785 vs sum $3.6785, 3 open
+
+=== BTC-USD with SOL collateral
+   B open BTC long 5x: https://explorer.solana.com/tx/4dsXXFRdDPTRgGjPBvewX1JL7FaXwXenn6HCNSkJLGTyxhZ5UC1ZAFYyNVqgCrcw7iC2r4LPNvPUMsppaVDeA5N?cluster=devnet
+BTC +2% -> $48837.1800
+   close B BTC: https://explorer.solana.com/tx/4KYxEQ4ciHJv6FynqjnENiz4R7EM3qGArENRpfWRSreCuGqyvz7aUWuhtZ9XVvTSQ3CjR6oRC1C5JX88omZnXMHS?cluster=devnet
+PASS BTC PnL paid in SOL at pool.sol_oracle_price: collateral $2.7539 + PnL $0.2754 - borrow $0.0000 - close $0.0138 = $3.0155 = 0.054202 SOL at SOL $55.6351
+
+=== TP executed by the keeper (no min hold on keeper paths)
+   B open SOL long 4x with TP +1%: https://explorer.solana.com/tx/vB9t7qhWP2HprBdVkEspmDN794LDTpXS5PXa8WU6YKvtMw8DvPcLEsdpu9wdyr6HGVkEGX5VJrufK732HRD8Wf2?cluster=devnet
+   execute_tp_sl B TP: https://explorer.solana.com/tx/26BzRDX6zobHbGNdYWo41GG5saem79RTQ45DLU8NCHk8m26DfgG14ByzPnTMK2UZGR3bBkHURWx9LVy1kjEx88Bd?cluster=devnet
+PASS TP executed, keeper paid 1%: trader 0.020770 SOL, keeper 0.000210 SOL, 5 s after open
+
+=== Liquidation (immediate, frees the guard slot)
+   A open SOL long 10x guard -75%: https://explorer.solana.com/tx/53jwCrESMMSfNp5PCQPq2u2XNsVEzDX3FWZQJqK18QcDdpujyeSutqAhb9UqcUULzzLp5rxn1FAv6psBGdECFt2W?cluster=devnet
+SOL crash to $49.3164 (-20% from A#0 entry)
+   liquidate A guarded (seconds after open): https://explorer.solana.com/tx/mBWXtDaCC1k8apPtvAFNvj4z19vjJ4tbN8nffoCYiJeXgktAS81FV4S4NEk7mqXbC9rVpftnuay8tptafvkFLdm?cluster=devnet
+   close A 5x while liquidatable (refused) (expected failure: AlreadyLiquidatable): https://explorer.solana.com/tx/34dQ5JpxGBxbajonf3ou1PbDTYNkR3C8rrVCoEsAi3y8xRucRe37g3mK57HXeYcNihUFXNQe96rhb1NqPoWhQ3Jt?cluster=devnet
+PASS Owner cannot dodge liquidation via close_position: AlreadyLiquidatable
+   liquidate A 5x: https://explorer.solana.com/tx/TBCrYeEoigcfZ55DQ7RATJT6wQQzK6dwEgPTMCtnvJgYWfpKhfx6qfjT6yq9nbdtKHDZzqVD37APAtBtURErBDo?cluster=devnet
+PASS Liquidations succeed and free the guard slot: the guarded 10x was liquidated within seconds of opening; has_active_guard = false
+PASS Pool totals match open positions (after liquidations): total_open_interest_usd $6.1458 vs sum $6.1458, total_locked_collateral_usd $2.4579 vs sum $2.4579, 2 open
+
+=== Wind down the main pool
+   close A SOL short: https://explorer.solana.com/tx/28DQt2K7rBpnvS6MhVwLbRdH2QEknLnV3qsQbYNo3DrkJEFDwyhPhQzHNzhRBKjKpK6HqfocJV3ScaJ7TdQN6R67?cluster=devnet
+   close A ETH 2x: https://explorer.solana.com/tx/3cypyzaKY7UjMUKVbZo7MVYhbu6XwWEL74bgbxsMmnzc5eTEYKbarA4jxModa5F7Gw7bWv5oFVeXcz5jdXMiZX6R?cluster=devnet
+PASS Borrow fee accrues per second: held for most of the run: $0.0000
+PASS Pool fee counter reconciles with the logged fees: total_fees_collected_usd +$0.8658 this run = open + close + borrow fees from the logs (now $1.6020)
+PASS Market open interest back to zero: SOL-USD L $0.0000 / S $0.0000, BTC-USD L $0.0000 / S $0.0000, ETH-USD L $0.0000 / S $0.0000
+PASS Pool totals match open positions (end of main-pool run): total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open
+
+=== L-2 thin vault + M-1 on an arbitrary market (throwaway pool_v3, its own authority)
+   T open ARB-USD long 10x guard -25% (test pool): https://explorer.solana.com/tx/5bPZ8u5HNYKhkMkdhDzpyvWoB4rXXQQc9BZVhT7w3cF6Ppkjh7q8LszD9i3Uh8wDkQc5GVXnB2ZRTMpNp8NuRYwQ?cluster=devnet
+   T open on its SOL-USD market past the pool cap (refused) (expected failure: OpenInterestCapExceeded): https://explorer.solana.com/tx/WSX63kjubAfZ29qg6FTxmdmSa9FdSgfoSAjPa7H6HYtSz3817i6z9W9m2PmQ2dcevUqZYQo4SVgbnJ4XQcXKTqo?cluster=devnet
+PASS M-1 a market added later cannot bypass the global cap: ARB-USD already uses $9.8000 of $15.0200 free LP; a $9.8000 order on another market is refused
+   guardian_rescue T (thin vault): https://explorer.solana.com/tx/5mwvaPqRkzTd3vDksmk8WtnRMLPGpnFYkMXmW6bTaD1cHb6g6egT48HFeijsTpsX1dPHba4wEY7yDXxS5BBJQMDL?cluster=devnet
+PASS L-2 thin vault: trader charged only what the keeper got: 1% fee $0.0049 = 0.489900 SOL owed, vault could pay 0.160000 SOL = $0.0016; collateral $0.9800 -> $0.4884 = equity $0.4900 - $0.0016 (V2 would have taken $0.0049)
+PASS Pool totals match open positions (test pool after thin rescue): total_open_interest_usd $2.4420 vs sum $2.4420, total_locked_collateral_usd $0.4884 vs sum $0.4884, 1 open
+   close T position (test pool): https://explorer.solana.com/tx/NKwUbhFN2hdVx6ya9e6J5kCpcnuEFekia9AR9zrMfLdYbZui7jU2tZJQiuywChJKKS3S7NoKEiKdNvJYLyDux6E?cluster=devnet
+PASS Pool totals match open positions (test pool end): total_open_interest_usd $0.0000 vs sum $0.0000, total_locked_collateral_usd $0.0000 vs sum $0.0000, 0 open
+
+=== Sweep trader wallets
+vault_v3 3.795999 SOL | authority 1.374514 SOL
+
+results saved to ~/guard_perps/scripts/.results/setup-and-verify-v3.json
+
+All 46 checks passed.
